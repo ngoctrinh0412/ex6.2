@@ -12,8 +12,8 @@ public class FormServlet extends HttpServlet  {
     protected void doPost(HttpServletRequest request, 
                           HttpServletResponse response) 
                           throws ServletException, IOException {
-    	request.setCharacterEncoding("UTF-8");
-    	response.setContentType("text/html; charset=UTF-8");
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html; charset=UTF-8");
 
         String url = "/index.html";
 
@@ -22,15 +22,16 @@ public class FormServlet extends HttpServlet  {
         if (action == null) {
             action = "join";  // default action
         }
+
         // perform action and set URL to appropriate page
         if (action.equals("join")) {
             url = "/index.html";    // the "join" page
         }
         else if (action.equals("add")) {                
             // get parameters from the request
-            String firstName = request.getParameter("firstName");
-            String lastName = request.getParameter("lastName");
-            String email = request.getParameter("email");
+            String firstName   = request.getParameter("firstName");
+            String lastName    = request.getParameter("lastName");
+            String email       = request.getParameter("email");
             String gender      = request.getParameter("gender");
             String dateOfBirth = request.getParameter("dateOfBirth"); // yyyy-MM-dd
             String heardFrom   = request.getParameter("heardFrom");
@@ -39,15 +40,23 @@ public class FormServlet extends HttpServlet  {
             String comments    = request.getParameter("comments");
             String contactVia  = request.getParameter("contactVia");
 
-            // store data in User object and save User object in db
-            UserForm user = new UserForm(firstName, lastName, email, gender, dateOfBirth, heardFrom, wantsUpdates, emailOK, comments, contactVia);
-            
+            // 🔹 Nếu user không chọn nhận thông báo thì bỏ qua contactVia
+            if (!wantsUpdates && !emailOK) {
+                contactVia = null;
+            }
+
+            // store data in User object
+            UserForm user = new UserForm(
+                firstName, lastName, email, gender, dateOfBirth, 
+                heardFrom, wantsUpdates, emailOK, comments, contactVia
+            );
+
             int currentYear = java.time.Year.now().getValue();
             request.setAttribute("currentYear", currentYear);
 
             // set User object in request object and set URL
             request.setAttribute("user", user);
-            url = "/thanks.jsp";   // the "thanks" page
+            url = "/survey.jsp";
         }
         
         // forward request and response objects to specified URL
@@ -55,6 +64,7 @@ public class FormServlet extends HttpServlet  {
             .getRequestDispatcher(url)
             .forward(request, response);
     }    
+
     @Override
     protected void doGet(HttpServletRequest request, 
                          HttpServletResponse response) 
